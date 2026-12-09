@@ -254,8 +254,19 @@ def nis_check(nis, dof=2):
         còn lại ``"consistent"``. Mảng rỗng: ``mean`` = nan, ``verdict`` = ``"no data"``.
     """
     # >>> TODO 7
-    # Viết lời giải của bạn ở đây.
-    raise NotImplementedError("TODO 7")
+    v = np.asarray(nis, dtype=float).ravel()
+    if v.size == 0:
+        return {"mean": float("nan"), "frac_in_95": float("nan"), "verdict": "no data"}
+    lo, hi = CHI2_95[int(dof)]
+    mean = float(v.mean())
+    frac = float(np.mean((v >= lo) & (v <= hi)))
+    if mean > 1.2 * dof:
+        verdict = "overconfident"
+    elif mean < 0.8 * dof:
+        verdict = "underconfident"
+    else:
+        verdict = "consistent"
+    return {"mean": mean, "frac_in_95": frac, "verdict": verdict}
     # <<< TODO 7
 
 
@@ -276,6 +287,13 @@ def oru_reupdate(x_last, P_last, z_last, z_new, gap, dt, sigma_a, R, H=H_POS):
         ``(x, P)`` sau bước cuối.
     """
     # >>> BONUS
-    # Viết lời giải của bạn ở đây.
-    raise NotImplementedError("BONUS (không bắt buộc)")
+    x, P = np.asarray(x_last, dtype=float), np.asarray(P_last, dtype=float)
+    z_last = np.asarray(z_last, dtype=float)
+    z_new = np.asarray(z_new, dtype=float)
+    gap = int(gap)
+    for i in range(1, gap + 1):
+        z_i = z_last + (z_new - z_last) * i / gap
+        x, P = kf_predict(x, P, dt, sigma_a)
+        x, P, _ = kf_update(x, P, z_i, R, H)
+    return x, P
     # <<< BONUS
