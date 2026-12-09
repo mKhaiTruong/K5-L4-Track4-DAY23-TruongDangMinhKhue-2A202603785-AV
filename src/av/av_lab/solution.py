@@ -37,8 +37,17 @@ def kf_predict(x, P, dt, sigma_a):
         ``(x_pred, P_pred)`` (mảng mới, không sửa đầu vào).
     """
     # >>> TODO 1
-    # Viết lời giải của bạn ở đây.
-    raise NotImplementedError("TODO 1")
+    x = np.asarray(x, dtype=float)
+    P = np.asarray(P, dtype=float)
+    n = x.shape[0] // 2
+    I = np.eye(n)
+    F = np.block([[I, dt * I], [np.zeros((n, n)), I]])
+    G = np.vstack([0.5 * dt ** 2 * I, dt * I])
+    sig = np.broadcast_to(np.asarray(sigma_a, dtype=float), (n,))
+    Q = G @ np.diag(sig ** 2) @ G.T
+    x_pred = F @ x
+    P_pred = F @ P @ F.T + Q
+    return x_pred, 0.5 * (P_pred + P_pred.T)
     # <<< TODO 1
 
 
@@ -54,8 +63,20 @@ def kf_update(x, P, z, R, H=H_POS):
         ``(x_new, P_new, nis)``.
     """
     # >>> TODO 2
-    # Viết lời giải của bạn ở đây.
-    raise NotImplementedError("TODO 2")
+    x = np.asarray(x, dtype=float)
+    P = np.asarray(P, dtype=float)
+    z = np.asarray(z, dtype=float)
+    R = np.asarray(R, dtype=float)
+    H = np.asarray(H, dtype=float)
+    y = z - H @ x
+    S = H @ P @ H.T + R
+    K = np.linalg.solve(S, H @ P).T          # = P H^T S^-1 (S, P đối xứng)
+    x_new = x + K @ y
+    A = np.eye(P.shape[0]) - K @ H
+    P_new = A @ P @ A.T + K @ R @ K.T        # Joseph: luôn đối xứng, xác định dương
+    P_new = 0.5 * (P_new + P_new.T)
+    nis = float(y @ np.linalg.solve(S, y))
+    return x_new, P_new, nis
     # <<< TODO 2
 
 
