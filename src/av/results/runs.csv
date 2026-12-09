@@ -1,0 +1,13 @@
+time,command,solution_sha,outcome
+2026-12-09T11:21:14+07:00,check,61e92315f0c2,error: UnicodeEncodeError: 'charmap' codec can't encode character '\u1eb7' in position 5: character maps to <undefined>
+2026-12-09T11:21:32+07:00,predict A,61e92315f0c2,ok
+2026-12-09T11:22:04+07:00,A,61e92315f0c2,ok; lần 1; chọn σa 4 · σR×3
+2026-12-09T11:22:13+07:00,predict B,61e92315f0c2,ok
+2026-12-09T11:23:04+07:00,B,61e92315f0c2,ok; lần 1; chọn + ByteTrack 2 tầng
+2026-12-09T11:23:10+07:00,predict C,61e92315f0c2,ok
+2026-12-09T11:23:38+07:00,C,61e92315f0c2,ok; lần 1; chọn n_init 1 · max_age 10
+2026-12-09T11:23:47+07:00,diagnose tuning,61e92315f0c2,ok; cấu hình C
+2026-12-09T11:23:55+07:00,view tuning0,61e92315f0c2,ok
+2026-12-09T11:24:09+07:00,predict D,61e92315f0c2,ok
+2026-12-09T11:24:26+07:00,D,61e92315f0c2,ok; tuning; oru
+2026-12-09T11:24:47+07:00,D --final,61e92315f0c2,ok; oru
