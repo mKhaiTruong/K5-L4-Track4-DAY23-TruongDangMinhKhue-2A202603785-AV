@@ -3,7 +3,7 @@
 - Họ tên: Trương Đặng Minh Khuê
 - MSSV: 2A202603785
 - Nhánh chính: AV
-- Dùng AI thế nào (nếu có): Dùng Claude Code (agent) để viết lời giải 7 TODO + bonus trong `av_lab/solution.py`, soạn các câu dự đoán A–D (ghi bằng `run_lab.py predict` **trước** mỗi lần chạy, đúng thứ tự trong `results/runs.csv`), chạy các thí nghiệm và soạn nháp báo cáo này từ `results.json` / `results/*.csv`. Mình đọc lại từng hàm và từng con số sau đó để tự giải thích được.
+- Dùng AI thế nào (nếu có): Dùng Claude Code (agent) hỗ trợ làm lab: viết lời giải 7 TODO + bonus trong `av_lab/solution.py`, soạn các câu dự đoán A–D (ghi bằng `run_lab.py predict` **trước** mỗi lần chạy, đúng thứ tự trong `results/runs.csv`), chạy thí nghiệm và soạn nháp báo cáo từ `results.json` / `results/*.csv`. Ngoài ra mình dùng AI để học: sau mỗi TODO nhờ vẽ diagram minh hoạ (thư mục `learn/`), hỏi thêm các khái niệm chưa rõ và làm quiz để tự kiểm tra mức hiểu.
 
 Mọi số dưới đây là trung bình 4 seed, lấy từ `src/av/results.json` (A/B/C: `tuning_means`, `eval_means`; D: `D.final.means`) và `src/av/results/*.csv`. Seed tuning `[592168, 605462, 713455, 447608]`, seed eval `[550909, 95056, 180399, 468562]`.
 
@@ -11,7 +11,7 @@ Mọi số dưới đây là trung bình 4 seed, lấy từ `src/av/results.json
 
 Kết quả `python -m pytest -q tests` (dán dòng cuối): `24 passed` (gồm cả 2 test bonus ORU).
 
-Một TODO bạn thấy khó nhất, và lỗi đầu tiên bạn mắc ở đó (1–3 câu): TODO 4 (`associate`, Hungarian). Chỗ dễ sai là lọc cặp `> max_cost` **sau** khi giải: với `[[.49, .51], [0, .49]]`, `max_cost = .5`, Hungarian thuần chọn (0,1)+(1,0) tổng 0.51, lọc xong mất một cặp. Phải thay ô ngoài gate bằng `INF_COST` **trước** khi gọi `linear_sum_assignment` để bài toán ưu tiên số cặp hợp lệ. Lỗi đầu tiên thực tế gặp phải không nằm trong TODO mà là `UnicodeEncodeError` khi in tiếng Việt ra console Windows (cp1258), sửa bằng `PYTHONIOENCODING=utf-8` (lượt `check` lỗi vẫn được giữ trong `runs.csv`).
+Một TODO bạn thấy khó nhất, và lỗi đầu tiên bạn mắc ở đó (1–3 câu): TODO 3–4 (cost và gán). Lúc đầu mình tưởng Greedy / Hungarian và IoU / Euclid / Mahalanobis cùng làm một việc. Thực ra chúng là hai tầng khác nhau: tầng cost + gate đo mỗi cặp track–detection "xa" bao nhiêu (Mahalanobis còn tính theo độ bất định P của track), tầng gán (Greedy / Hungarian) mới chọn cặp nào đi với nhau dựa trên ma trận cost đó. Kalman / Bayes filter cũng khó hiểu khi chỉ đọc giải thích ngắn, vì mình không chuyên tự lái, phải xem diagram từng bước mới nắm được nhịp predict → update. Về code, chỗ dễ sai là lọc cặp `> max_cost` **sau** khi giải: với `[[.49, .51], [0, .49]]`, `max_cost = .5`, Hungarian thuần chọn (0,1)+(1,0) tổng 0.51, lọc xong mất một cặp. Phải thay ô ngoài gate bằng `INF_COST` **trước** khi gọi `linear_sum_assignment` để bài toán ưu tiên số cặp hợp lệ. Lỗi đầu tiên thực tế gặp phải không nằm trong TODO mà là `UnicodeEncodeError` khi in tiếng Việt ra console Windows (cp1258), sửa bằng `PYTHONIOENCODING=utf-8` (lượt `check` lỗi vẫn được giữ trong `runs.csv`).
 
 ## 2. Bộ lọc · thí nghiệm A
 
