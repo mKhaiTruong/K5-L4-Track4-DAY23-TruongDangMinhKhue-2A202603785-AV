@@ -96,8 +96,22 @@ def mahalanobis_cost(xs, Ps, zs, Rs, gate=9.21, H=H_POS):
         (T, D) cost.
     """
     # >>> TODO 3
-    # Viết lời giải của bạn ở đây.
-    raise NotImplementedError("TODO 3")
+    xs = np.asarray(xs, dtype=float)
+    Ps = np.asarray(Ps, dtype=float)
+    zs = np.asarray(zs, dtype=float)
+    Rs = np.asarray(Rs, dtype=float)
+    H = np.asarray(H, dtype=float)
+    T, D = len(xs), len(zs)
+    cost = np.full((T, D), INF_COST)
+    if T == 0 or D == 0:
+        return cost
+    zp = xs @ H.T                                   # (T, 2) vị trí dự đoán
+    HPH = np.einsum("ij,tjk,lk->til", H, Ps, H)     # (T, 2, 2)
+    S = HPH[:, None] + Rs[None]                     # (T, D, 2, 2)
+    y = zs[None] - zp[:, None]                      # (T, D, 2)
+    d2 = np.einsum("tdi,tdi->td", y, np.linalg.solve(S, y[..., None])[..., 0])
+    cost = np.where(d2 > gate, INF_COST, d2)
+    return cost
     # <<< TODO 3
 
 
@@ -118,8 +132,34 @@ def associate(cost, method="hungarian", max_cost=INF_COST / 2):
     """
     from day23_common.assign import linear_sum_assignment
     # >>> TODO 4
-    # Viết lời giải của bạn ở đây.
-    raise NotImplementedError("TODO 4")
+    cost = np.asarray(cost, dtype=float)
+    n_r, n_c = cost.shape if cost.ndim == 2 else (0, 0)
+    matches = []
+    if n_r and n_c:
+        if method == "hungarian":
+            C = np.where(cost > max_cost, INF_COST, cost)   # gate TRƯỚC khi giải
+            rows, cols = linear_sum_assignment(C)
+            matches = [(int(r), int(c)) for r, c in zip(rows, cols) if cost[r, c] <= max_cost]
+        elif method == "greedy":
+            order = np.argsort(cost, axis=None, kind="stable")
+            used_r, used_c = set(), set()
+            for flat in order:
+                r, c = divmod(int(flat), n_c)
+                if cost[r, c] > max_cost:
+                    break
+                if r in used_r or c in used_c:
+                    continue
+                matches.append((r, c))
+                used_r.add(r)
+                used_c.add(c)
+        else:
+            raise ValueError(f"method không hợp lệ: {method}")
+    matches.sort()
+    mr = {r for r, _ in matches}
+    mc = {c for _, c in matches}
+    unmatched_rows = [r for r in range(n_r) if r not in mr]
+    unmatched_cols = [c for c in range(n_c) if c not in mc]
+    return matches, unmatched_rows, unmatched_cols
     # <<< TODO 4
 
 
