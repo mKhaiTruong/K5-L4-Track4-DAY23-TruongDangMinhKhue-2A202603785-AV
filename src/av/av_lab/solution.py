@@ -174,8 +174,18 @@ def lifecycle_step(track, matched, n_init=3, max_age=10):
       "confirmed" bị xoá khi ``time_since_update > max_age``.
     """
     # >>> TODO 5
-    # Viết lời giải của bạn ở đây.
-    raise NotImplementedError("TODO 5")
+    if matched:
+        track["hits"] += 1
+        track["time_since_update"] = 0
+        if track["state"] == "tentative" and track["hits"] >= n_init:
+            track["state"] = "confirmed"
+    else:
+        track["time_since_update"] += 1
+        if track["state"] == "tentative":
+            track["state"] = "deleted"
+        elif track["state"] == "confirmed" and track["time_since_update"] > max_age:
+            track["state"] = "deleted"
+    return track
     # <<< TODO 5
 
 
@@ -196,8 +206,30 @@ def two_stage_associate(cost_fn, track_idx, det_scores, high=0.5, low=0.1, metho
         ``(matches, unmatched_tracks, unmatched_high_dets)`` theo chỉ số gốc.
     """
     # >>> TODO 6
-    # Viết lời giải của bạn ở đây.
-    raise NotImplementedError("TODO 6")
+    track_idx = list(track_idx)
+    scores = np.asarray(det_scores, dtype=float)
+    high_dets = [int(j) for j in np.flatnonzero(scores >= high)]
+    low_dets = [int(j) for j in np.flatnonzero((scores >= low) & (scores < high))]
+
+    def _stage(tracks, dets, gate):
+        if not tracks or not dets:
+            return [], list(range(len(tracks))), list(range(len(dets)))
+        C = np.asarray(cost_fn(tracks, dets), dtype=float)
+        return associate(C, method=method, max_cost=gate)
+
+    # Tầng 1: mọi track × detection điểm cao
+    m1, ut1, ud1 = _stage(track_idx, high_dets, gate_1)
+    matches = [(track_idx[r], high_dets[c]) for r, c in m1]
+    rest = [track_idx[r] for r in ut1]
+    unmatched_high = [high_dets[c] for c in ud1]
+
+    # Tầng 2: track còn lại × detection điểm thấp, gate chặt hơn
+    m2, ut2, _ = _stage(rest, low_dets, gate_2)
+    matches += [(rest[r], low_dets[c]) for r, c in m2]
+    unmatched_tracks = [rest[r] for r in ut2]
+
+    matches.sort()
+    return matches, sorted(unmatched_tracks), sorted(unmatched_high)
     # <<< TODO 6
 
 
